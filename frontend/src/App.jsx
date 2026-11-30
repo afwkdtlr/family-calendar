@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { FamilyWelcome } from "./components/FamilyWelcome.jsx";
+import { InstallPrompt } from "./components/InstallPrompt.jsx";
 import { GuestRoute, ProtectedRoute } from "./components/ProtectedRoute.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
 import { AdminPage } from "./pages/AdminPage.jsx";
@@ -108,6 +109,7 @@ export default function App() {
     {welcome && (
       <FamilyWelcome url={welcome.url} name={welcome.name} onDone={dismissWelcome} />
     )}
+    <InstallPrompt paused={Boolean(welcome)} />
     </>
   );
 }

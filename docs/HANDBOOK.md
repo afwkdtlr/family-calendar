@@ -13,7 +13,8 @@
 1. `README.md`
 2. `docs/HANDBOOK.md`
 3. `AGENTS.md`
-4. 가능하면 저장소 전체 (`node_modules` 제외)
+4. 워드: `docs/프로그램사양서.docx`, `docs/웹설명.docx`
+5. 가능하면 저장소 전체 (`node_modules` 제외)
 
 ---
 
@@ -94,7 +95,7 @@ C:\family-calendar
 │       └── middleware/
 └── frontend
     ├── vite.config.js
-    ├── public/sw.js
+    ├── public/sw.js, manifest.webmanifest, pwa-192.png, pwa-512.png
     └── src
         ├── App.jsx
         ├── index.css
@@ -255,6 +256,7 @@ SQL은 `models`에만 둔다.
 ## 9. 프론트
 
 - `AlertContext`: 확인 카드, 토스트
+- 브라우저로 처음 열면 바탕화면/홈 화면 바로가기 설치를 권한다. 이미 앱으로 연 상태이거나 나중에를 고르면 잠시 숨긴다. iOS는 공유 → 홈 화면에 추가로 안내
 - 맨 위에서 아래로 당기면 그 화면 데이터를 다시 불러온다. 달력을 접은 상태에서는 달력 칸을 내리면 펼쳐지고, 헤더·일정 목록에서 내리면 새로고침
 - `AuthContext`: 로그인, `welcome` 가족 사진
 - `EventModal` + `DateTimePickers`: 커스텀 달력/시계. 기본 09:00~18:00
@@ -310,6 +312,7 @@ DB 초기화: 서버 종료 → `family-calendar.db` 삭제 → 재시작. 관�
 - 소가족 주소·차량번호 (가족정보)
 - 자유게시판 글·댓글. 게임은 `/game`에 남아 있고 하단 메뉴에서만 뺌
 - 앱 확인창/토스트
+- 바로가기(PWA) 설치 안내. `manifest.webmanifest`, `/sw.js`
 - 운영 배포: `docs/DEPLOY.md`. 운영에서는 Express가 `frontend/dist`를 같이 연다
 
 없음:

@@ -6,6 +6,10 @@ import { AlertProvider } from "./context/AlertContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import "./index.css";
 
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter>

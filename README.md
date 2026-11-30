@@ -4,7 +4,7 @@
 
 프론트는 React + Vite, 백엔드는 Node.js + Express, 데이터는 SQLite 파일입니다. Java/JDK는 쓰지 않습니다.
 
-자세한 구조와 유지보수 방법은 [docs/HANDBOOK.md](docs/HANDBOOK.md)를 봅니다.
+자세한 구조와 유지보수 방법은 [docs/HANDBOOK.md](docs/HANDBOOK.md)를 봅니다. 워드 문서는 `docs/프로그램사양서.docx`, `docs/웹설명.docx`입니다.
 
 ## 실행
 
@@ -92,6 +92,7 @@ npm run dev
 - 모바일 우선, 반응형
 - 맨 위에서 아래로 당기면 새로고침
 - 삭제 확인 등은 브라우저 기본 창이 아니라 앱 카드입니다.
+- 브라우저로 열었을 때 바탕화면/홈 화면 바로가기가 없으면 설치 안내가 뜹니다. 이미 바로가기로 연 상태에서는 뜨지 않습니다.
 
 ## 화면 경로
 
