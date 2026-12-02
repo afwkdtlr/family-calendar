@@ -114,7 +114,7 @@ SQL은 `models`에만 둔다.
 
 1. 가입 기본값: `ROLE=MEMBER`, `STATUS=PENDING`
 2. PENDING/REJECTED는 JWT를 주지 않는다
-3. 캘린더·게시판·가족정보는 승인된 사용자만. 게임은 주소로 그대로 들어가고 하단 메뉴에는 없다. 웹 푸시는 참석자에 넣었을 때만 울린다. 알림 이력은 없다
+3. 캘린더·게시판·투표·가족정보는 승인된 사용자만. 게임은 주소로 그대로 들어가고 하단 메뉴에는 없다. 웹 푸시는 참석자에 넣었을 때만 울린다. 알림 이력은 없다
 4. 최종 관리자 = `USERS.ROLE = ADMIN`
 5. 가족 그룹장 = `MEMBER` + `IS_FAMILY_ADMIN` + 소가족 `FAMILY_ID`
 6. 승인된 사람은 우리가족 일정을 모두 본다. `EVENTS.FAMILY_ID`는 올린 사람의 소가족(규진이네, 장식이네) 표시다
@@ -136,6 +136,8 @@ SQL은 `models`에만 둔다.
 | 가족정보 수정 | X | X | 자기 집 | 자기 집 | O |
 | 게시판 글·댓글 쓰기 | X | X | O | O | O |
 | 게시판 글 수정·삭제 | X | X | 자기 글 | 자기 글 | O |
+| 투표 만들기·참여 | X | X | O | O | O |
+| 투표 수정·삭제·종료 | X | X | 자기 투표 | 자기 투표 | 자기 투표 |
 
 ---
 
@@ -152,6 +154,10 @@ SQL은 `models`에만 둔다.
 | `/board` | `BoardPage.jsx` | 승인. 자유게시판 목록 |
 | `/board/new` | `BoardPage.jsx` | 승인. 글쓰기 |
 | `/board/:postId` | `BoardPage.jsx` | 승인. 글 보기 |
+| `/surveys` | `SurveyPage.jsx` | 승인. 나한테 해당된 투표 |
+| `/surveys/new` | `SurveyPage.jsx` | 승인. 투표 만들기 |
+| `/surveys/:surveyId` | `SurveyPage.jsx` | 승인. 응답·결과 |
+| `/surveys/:surveyId/edit` | `SurveyPage.jsx` | 작성자. 응답 전 수정 |
 | `/family-info` | `FamilyInfoPage.jsx` | 승인 |
 | `/admin` | `AdminPage.jsx` | 그룹장 또는 최종 admin |
 
@@ -214,6 +220,18 @@ SQL은 `models`에만 둔다.
 - `PATCH /comments/:commentId`, `DELETE /comments/:commentId`
 - 글 수정/삭제: 작성자, 최종 admin. 댓글은 그 댓글 작성자 또는 최종 admin
 
+### `/api/surveys`
+
+- `GET /` 내가 만들었거나 대상인 투표만. 화면 문구는 투표. 제목 하나와 번호 항목(예: 오늘 점심메뉴선정 / 1. 라면 2. 우동)
+- `POST /` `{ title, description, visibility, targetMode, targetIds, endAt, options }` 승인된 사람은 누구나. `options`는 2~8개. 하나만 고름
+- `visibility`: `PUBLIC` 또는 `PRIVATE`. 공개는 종료 후 대상자도 결과(인원·이름)를 본다. 비공개는 만든 사람만 본다
+- `targetMode`: `ALL`(승인된 가족 전체) 또는 `SELECTED`(`targetIds` 1명 이상). 둘 중 하나는 반드시
+- `endAt`: `YYYY-MM-DDTHH:mm` 또는 빈 값. 한국 시간 기준. 비우면 만든 사람이 직접 종료
+- `GET /:surveyId`, `PATCH /:surveyId`(응답 없고 진행 중일 때만), `DELETE /:surveyId`
+- `POST /:surveyId/close` 만든 사람이 종료
+- `PUT /:surveyId/response` `{ answers: [{ questionId, optionId }] }` 대상자만, 진행 중이고 아직 투표하지 않았을 때. 한 번 투표하면 바꿀 수 없음
+- 투표 내용 수정은 만든 사람만, 표가 없고 진행 중일 때만. 최종 admin도 대상이 아니면 목록에 안 나온다
+
 ### `/api/omok`
 
 - `GET /?mode=cpu|pvp`
@@ -239,6 +257,12 @@ SQL은 `models`에만 둔다.
 - `FAMILY_VEHICLES`: `ID, FAMILY_ID, PLATE, MEMO, CREATED_AT`. 소가족 차량번호
 - `BOARD_POSTS`: `ID, AUTHOR_ID, TITLE, BODY, VIEW_COUNT, CREATED_AT, UPDATED_AT`. 자유게시판 글. `BOARD_USER_ID`는 예전 사람별 게시판용으로 남아 있을 수 있음
 - `BOARD_COMMENTS`: `ID, POST_ID, AUTHOR_ID, BODY, CREATED_AT`
+- `SURVEYS`: `ID, TITLE, DESCRIPTION, VISIBILITY, TARGET_MODE, STATUS, END_AT, CREATED_BY, CREATED_AT, UPDATED_AT`. `VISIBILITY`는 `PUBLIC`/`PRIVATE`, `TARGET_MODE`는 `ALL`/`SELECTED`, `STATUS`는 `OPEN`/`CLOSED`
+- `SURVEY_TARGETS`: `SURVEY_ID, USER_ID`. `SELECTED`일 때만
+- `SURVEY_QUESTIONS`: `ID, SURVEY_ID, SORT_ORDER, BODY`
+- `SURVEY_OPTIONS`: `ID, QUESTION_ID, SORT_ORDER, LABEL`
+- `SURVEY_RESPONSES`: `ID, SURVEY_ID, USER_ID, CREATED_AT, UPDATED_AT`
+- `SURVEY_ANSWERS`: `RESPONSE_ID, QUESTION_ID, OPTION_ID`
 - `EVENTS`: `ID, TITLE, DESCRIPTION, EVENT_DATE, END_DATE, START_TIME, END_TIME, COLOR, REMIND_MINUTES, VISIBILITY, CREATED_BY, FAMILY_ID, IS_FAMILY_EVENT, HAS_ATTENDEES, CREATED_AT, UPDATED_AT`. `IS_FAMILY_EVENT=1`이면 중요일정. `HAS_ATTENDEES=1`이면 `EVENT_ATTENDEES`에 참석자
 - `EVENT_ATTENDEES`: `EVENT_ID, USER_ID`
 - `PUSH_SUBSCRIPTIONS`: `USER_ID, ENDPOINT, P256DH, AUTH, CREATED_AT`. 웹 푸시 구독
@@ -311,6 +335,7 @@ DB 초기화: 서버 종료 → `family-calendar.db` 삭제 → 재시작. 관�
 - 오목 (컴퓨터 / 가족 두 명)
 - 소가족 주소·차량번호 (가족정보)
 - 자유게시판 글·댓글. 게임은 `/game`에 남아 있고 하단 메뉴에서만 뺌
+- 투표. 하단 메뉴. 제목과 번호 항목. 모두 또는 대상자, 공개 또는 비공개. 종료 후 결과. 해당 투표만 표시
 - 앱 확인창/토스트
 - 바로가기(PWA) 설치 안내. `manifest.webmanifest`, `/sw.js`
 - 운영 배포: `docs/DEPLOY.md`. 운영에서는 Express가 `frontend/dist`를 같이 연다

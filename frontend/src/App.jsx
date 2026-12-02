@@ -12,6 +12,7 @@ import { OmokGamePage } from "./pages/OmokGamePage.jsx";
 import { LoginPage } from "./pages/LoginPage.jsx";
 import { PendingPage } from "./pages/PendingPage.jsx";
 import { RegisterPage } from "./pages/RegisterPage.jsx";
+import { SurveyPage } from "./pages/SurveyPage.jsx";
 
 export default function App() {
   const { welcome, dismissWelcome } = useAuth();
@@ -81,6 +82,38 @@ export default function App() {
         element={
           <ProtectedRoute>
             <BoardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/surveys"
+        element={
+          <ProtectedRoute>
+            <SurveyPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/surveys/new"
+        element={
+          <ProtectedRoute>
+            <SurveyPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/surveys/:surveyId/edit"
+        element={
+          <ProtectedRoute>
+            <SurveyPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/surveys/:surveyId"
+        element={
+          <ProtectedRoute>
+            <SurveyPage />
           </ProtectedRoute>
         }
       />

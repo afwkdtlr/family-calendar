@@ -11,6 +11,10 @@ export function BottomNav({ isAdmin, onAdd }) {
         <span className="nav-icon">📝</span>
         게시판
       </NavLink>
+      <NavLink to="/surveys" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
+        <span className="nav-icon">🗳️</span>
+        투표
+      </NavLink>
       <NavLink to="/family-info" className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}>
         <span className="nav-icon">🏠</span>
         가족정보
