@@ -302,7 +302,7 @@ export function SurveyPage() {
               <input
                 value={form.title}
                 onChange={(event) => updateForm({ title: event.target.value })}
-                placeholder="오늘 점심메뉴선정"
+                placeholder=""
                 maxLength={80}
               />
             </label>
@@ -314,7 +314,7 @@ export function SurveyPage() {
                   <input
                     value={option}
                     onChange={(event) => updateOption(optionIndex, event.target.value)}
-                    placeholder={optionIndex === 0 ? "라면" : optionIndex === 1 ? "우동" : "항목"}
+                    placeholder=""
                     maxLength={80}
                   />
                   {form.options.length > 2 && (
@@ -343,7 +343,7 @@ export function SurveyPage() {
               )}
             </div>
             <div className="field-label">
-              공개
+              투표방식
               <div className="survey-choice-row">
                 <button
                   type="button"
@@ -360,11 +360,6 @@ export function SurveyPage() {
                   비공개
                 </button>
               </div>
-              <p className="survey-hint">
-                {form.visibility === "PRIVATE"
-                  ? "표 수는 만든 사람만 볼 수 있습니다."
-                  : "표 수는 1표, 2표처럼 바로 보입니다."}
-              </p>
             </div>
             <div className="field-label">
               대상
@@ -384,7 +379,6 @@ export function SurveyPage() {
                   대상자 선택
                 </button>
               </div>
-              <p className="survey-hint">모두는 승인된 가족 전체입니다. 대상자를 고르면 그 사람만 투표를 봅니다.</p>
               {form.targetMode === "SELECTED" && (
                 <div className="attendee-list">
                   {people.map((person) => {
@@ -418,7 +412,6 @@ export function SurveyPage() {
                   {form.endDate ? form.endTime : "시간"}
                 </button>
               </div>
-              <p className="survey-hint">시간을 비우면 만든 사람이 직접 종료할 때까지 열려 있습니다.</p>
             </div>
             <div className="modal-actions">
               <button className="ghost-btn" type="button" onClick={() => navigate("/surveys")} disabled={saving}>
