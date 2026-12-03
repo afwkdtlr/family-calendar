@@ -224,7 +224,7 @@ SQL은 `models`에만 둔다.
 
 - `GET /` 내가 만들었거나 대상인 투표만. 화면 문구는 투표. 제목 하나와 번호 항목(예: 오늘 점심메뉴선정 / 1. 라면 2. 우동)
 - `POST /` `{ title, description, visibility, targetMode, targetIds, endAt, options }` 승인된 사람은 누구나. `options`는 2~8개. 하나만 고름
-- `visibility`: `PUBLIC` 또는 `PRIVATE`. 공개는 종료 후 대상자도 결과(인원·이름)를 본다. 비공개는 만든 사람만 본다
+- `visibility`: `PUBLIC` 또는 `PRIVATE`. 공개는 대상자가 표 수를 `1표`, `2표`로 본다. 비공개는 만든 사람만 본다
 - `targetMode`: `ALL`(승인된 가족 전체) 또는 `SELECTED`(`targetIds` 1명 이상). 둘 중 하나는 반드시
 - `endAt`: `YYYY-MM-DDTHH:mm` 또는 빈 값. 한국 시간 기준. 비우면 만든 사람이 직접 종료
 - `GET /:surveyId`, `PATCH /:surveyId`(응답 없고 진행 중일 때만), `DELETE /:surveyId`

@@ -280,6 +280,15 @@ export function SurveyPage() {
               만들기
             </button>
           )}
+          {!isForm && survey?.canEdit && (
+            <button
+              className="survey-edit-btn"
+              type="button"
+              onClick={() => navigate(`/surveys/${survey.id}/edit`)}
+            >
+              수정
+            </button>
+          )}
         </div>
       </header>
       <main className="game-page game-hub survey-page">
@@ -353,8 +362,8 @@ export function SurveyPage() {
               </div>
               <p className="survey-hint">
                 {form.visibility === "PRIVATE"
-                  ? "결과는 만든 사람만 볼 수 있습니다."
-                  : "투표가 끝나면 대상자도 결과를 볼 수 있습니다."}
+                  ? "표 수는 만든 사람만 볼 수 있습니다."
+                  : "표 수는 1표, 2표처럼 바로 보입니다."}
               </p>
             </div>
             <div className="field-label">
@@ -408,15 +417,6 @@ export function SurveyPage() {
                 >
                   {form.endDate ? form.endTime : "시간"}
                 </button>
-                {form.endDate && (
-                  <button
-                    type="button"
-                    className="ghost-btn chip-btn"
-                    onClick={() => updateForm({ endDate: "", endTime: "18:00" })}
-                  >
-                    지우기
-                  </button>
-                )}
               </div>
               <p className="survey-hint">시간을 비우면 만든 사람이 직접 종료할 때까지 열려 있습니다.</p>
             </div>
@@ -471,13 +471,6 @@ export function SurveyPage() {
             {survey.canManage && survey.targets?.length > 0 && (
               <p className="survey-hint">대상: {survey.targets.map((person) => person.name).join(", ")}</p>
             )}
-            {survey.canEdit && (
-              <div className="board-actions">
-                <button className="ghost-btn chip-btn" type="button" onClick={() => navigate(`/surveys/${survey.id}/edit`)}>
-                  수정
-                </button>
-              </div>
-            )}
             {survey.canAnswer ? (
               <form className="survey-questions" onSubmit={submitAnswers}>
                 {(survey.questions || []).slice(0, 1).map((question) => (
@@ -490,6 +483,7 @@ export function SurveyPage() {
                       >
                         <span className="survey-option-no">{optionIndex + 1}.</span>
                         <span className="survey-option-label">{option.label}</span>
+                        {option.count != null && <span className="survey-vote-count">{option.count}표</span>}
                         <input
                           type="radio"
                           name={`question-${question.id}`}
@@ -518,33 +512,22 @@ export function SurveyPage() {
                 {(survey.questions || []).slice(0, 1).map((question) => (
                   <section key={question.id} className="survey-question">
                     {question.options.map((option, optionIndex) => {
-                      const mine = question.myOptionId === option.id;
                       const percent =
-                        survey.canSeeResults && survey.responseCount > 0
+                        option.count != null && survey.responseCount > 0
                           ? Math.round((option.count / survey.responseCount) * 100)
                           : 0;
                       return (
-                        <div key={option.id} className={`survey-result${mine ? " is-mine" : ""}`}>
+                        <div key={option.id} className="survey-result">
                           <div className="survey-result-label">
                             <span>
                               {optionIndex + 1}. {option.label}
-                              {mine ? " · 내 표" : ""}
                             </span>
-                            {survey.canSeeResults && (
-                              <span>
-                                {option.count}명 ({percent}%)
-                              </span>
-                            )}
+                            {option.count != null && <span>{option.count}표</span>}
                           </div>
-                          {survey.canSeeResults && (
-                            <>
-                              <div className="survey-bar-track">
-                                <span className="survey-bar-fill" style={{ width: `${percent}%` }} />
-                              </div>
-                              {option.voters?.length > 0 && (
-                                <p className="survey-voters">{option.voters.map((voter) => voter.name).join(", ")}</p>
-                              )}
-                            </>
+                          {option.count != null && (
+                            <div className="survey-bar-track">
+                              <span className="survey-bar-fill" style={{ width: `${percent}%` }} />
+                            </div>
                           )}
                         </div>
                       );

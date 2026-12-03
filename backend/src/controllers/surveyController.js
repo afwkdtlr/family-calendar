@@ -15,19 +15,16 @@ function canManage(user, survey) {
   return Number(user.id) === Number(survey.authorId);
 }
 
-function canSeeResults(user, survey) {
-  if (survey.status !== "CLOSED") {
-    return false;
-  }
+function canSeeCounts(user, survey) {
   if (canManage(user, survey)) {
     return true;
   }
-  return survey.visibility === "PUBLIC" && survey.isTarget;
+  return survey.visibility === "PUBLIC";
 }
 
 function present(user, survey, { includeQuestions = false } = {}) {
   const manage = canManage(user, survey);
-  const seeResults = canSeeResults(user, survey);
+  const seeCounts = canSeeCounts(user, survey);
   const item = {
     id: survey.id,
     title: survey.title,
@@ -45,7 +42,7 @@ function present(user, survey, { includeQuestions = false } = {}) {
     isTarget: survey.isTarget,
     canManage: manage,
     canAnswer: survey.isTarget && survey.status === "OPEN" && !survey.answered,
-    canSeeResults: seeResults,
+    canSeeResults: seeCounts,
     canEdit: manage && survey.status === "OPEN" && survey.responseCount === 0,
   };
 
@@ -60,9 +57,8 @@ function present(user, survey, { includeQuestions = false } = {}) {
       myOptionId: survey.myAnswers?.[question.id] || null,
       options: question.options.map((option) => {
         const next = { id: option.id, label: option.label };
-        if (seeResults) {
+        if (seeCounts) {
           next.count = option.count || 0;
-          next.voters = option.voters || [];
         }
         return next;
       }),
